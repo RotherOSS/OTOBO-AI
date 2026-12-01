@@ -39,7 +39,7 @@ our @ObjectDependencies = (
 
         my $EmptyAnswerToken = $Kernel::OM->Get('Kernel::Config')->Get('OTOBOAI::DynamicFieldOTOBOAI::EmptyAnswerToken');
 
-        if ( $EmptyAnswerToken ) {
+        if ($EmptyAnswerToken) {
             my $DynamicFieldName = $Kernel::OM->Get('Kernel::Config')->Get('OTOBOAI::DynamicFieldOTOBOAI') || 'OTOBOAI';
             my $OTOBOAIDFConfig  = $Kernel::OM->Get('Kernel::System::DynamicField')->DynamicFieldGet(
                 Name => $DynamicFieldName,
