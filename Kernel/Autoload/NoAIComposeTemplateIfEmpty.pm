@@ -15,19 +15,13 @@
 
 use Kernel::Output::HTML::ArticleAction::AgentTicketCompose;    ## no critic (Modules::RequireExplicitPackage)
 
-package Kernel::Output::HTML::ArticleAction::AgentTicketCompose;    ## no critic (Modules::RequireFilenameMatchesPackage)
+package Kernel::Autoload::NoAIComposeTemplateIfEmpty;
 
 use strict;
 use warnings;
 
 our @ObjectDependencies = (
     'Kernel::Config',
-    'Kernel::Output::HTML::Layout',
-    'Kernel::System::Log',
-    'Kernel::System::Queue',
-    'Kernel::System::SystemAddress',
-    'Kernel::System::Ticket',
-    'Kernel::System::EmailAddress',
     'Kernel::System::DynamicField',
     'Kernel::System::DynamicField::Backend',
 );
@@ -37,10 +31,10 @@ our @ObjectDependencies = (
     no warnings 'redefine';    ## no critic qw(TestingAndDebugging::ProhibitNoWarnings)
 
     # backup original routines
-    my $GetConfig = \&Kernel::Output::HTML::ArticleAction::AgentTicketCompose;
+    my $GetConfig = \&Kernel::Output::HTML::ArticleAction::AgentTicketCompose::GetConfig;
 
     # remove OTOBOAI answer template if the dynamic field holds the empty answer token
-    *Kernel::Output::HTML::ArticleAction::AgentTicketCompose = sub {
+    *Kernel::Output::HTML::ArticleAction::AgentTicketCompose::GetConfig = sub {
         my ( $Self, %Param ) = @_;
 
         my $EmptyAnswerToken = $Kernel::OM->Get('Kernel::Config')->Get('OTOBOAI::DynamicFieldOTOBOAI::EmptyAnswerToken');
