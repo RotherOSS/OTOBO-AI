@@ -10,10 +10,10 @@
     <Description Lang="en">OTOBO AI interface package to connect to OTOBO AI services.</Description>
     <Description Lang="hu">OTOBO MI-csatolócsomag az OTOBO MI-szolgáltatásokhoz való kapcsolódáshoz.</Description>
     <Filelist>
-        <File Permission="660" Location="Custom/Kernel/Output/HTML/ArticleAction/AgentTicketCompose.pm" />
         <File Permission="660" Location="Custom/Kernel/System/TemplateGenerator.pm" />
         <File Permission="660" Location="Custom/Kernel/System/AuthSession/FS.pm" />
         <File Permission="660" Location="Custom/Kernel/System/AuthSession/DB.pm" />
+        <File Permission="660" Location="Kernel/Autoload/NoAIComposeTemplateIfEmpty.pm" />
         <File Permission="660" Location="Kernel/Config/Files/XML/OTOBOAIDashboard.xml" />
         <File Permission="660" Location="Kernel/Config/Files/XML/OTOBOAI.xml" />
         <File Permission="660" Location="Kernel/GenericInterface/Operation/Ticket/ArticleDFUpdate.pm" />
