@@ -7,7 +7,8 @@
     <Vendor>Rother OSS GmbH</Vendor>
     <URL>https://otobo.io/</URL>
     <License>GNU GENERAL PUBLIC LICENSE Version 3, 29 June 2007</License>
-    <Description Lang="en">Otobo AI Interface package to connect to Otobo AI Services.</Description>
+    <Description Lang="en">OTOBO AI interface package to connect to OTOBO AI services.</Description>
+    <Description Lang="hu">OTOBO MI-csatolócsomag az OTOBO MI-szolgáltatásokhoz való kapcsolódáshoz.</Description>
     <Filelist>
         <File Permission="660" Location="Custom/Kernel/Output/HTML/ArticleAction/AgentTicketCompose.pm" />
         <File Permission="660" Location="Custom/Kernel/System/TemplateGenerator.pm" />
