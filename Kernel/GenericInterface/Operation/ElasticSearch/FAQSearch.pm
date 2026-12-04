@@ -164,20 +164,14 @@ sub Run {
     ) if !$UserID;
 
     my $ESObject = $Kernel::OM->Get('Kernel::System::Elasticsearch');
-    my @Result   = $ESObject->FAQSearch(
+    my $ESResult = $ESObject->FAQSearch(
         Fulltext => $Param{Data}->{Fulltext},
         Result   => 'FULL',
         UserID   => $UserID,
         Limit    => $Param{Data}->{Limit} // 10,
     );
 
-    my @Return;
-
-    for my $Item (@Result) {
-        for my $Key ( keys $Item->%* ) {
-            push @Return, $Item->{$Key};
-        }
-    }
+    my @Return = map { values $_->%* } ( $ESResult->{Data} // [] )->@*;
 
     return {
         Success => 1,
