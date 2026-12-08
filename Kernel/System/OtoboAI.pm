@@ -75,6 +75,27 @@ sub new {
     return $Self;
 }
 
+=head2 ValidWebserviceIDGet()
+
+Returns the ID of the OTOBO-AI web service if it exists and is valid, otherwise nothing.
+
+    my $WebserviceID = $OtoboAIObject->ValidWebserviceIDGet();
+
+=cut
+
+sub ValidWebserviceIDGet {
+    my ( $Self, %Param ) = @_;
+
+    my $AIWebservice = $Kernel::OM->Get('Kernel::System::GenericInterface::Webservice')->WebserviceGet(
+        Name => 'OTOBO-AI',
+    );
+
+    return if !$AIWebservice;
+    return if $AIWebservice->{ValidID} != 1;
+
+    return $AIWebservice->{ID};
+}
+
 =head2 GetAnswerAsync()
 
 Get an OtoboAI Answer asynchronously.
@@ -177,34 +198,16 @@ sub GetAnswer {
 
     my $DoScoring = $Param{DoScoring} // 0;
 
-    my $ErrorMessage = '';
-    my $Success      = 0;
-
     my $ConfigObject = $Kernel::OM->Get('Kernel::Config');
 
-    # check whether otobo AI is enabled and if not, activate it
-    my $WebserviceObject = $Kernel::OM->Get('Kernel::System::GenericInterface::Webservice');
+    $Self->{WebserviceID} = $Self->ValidWebserviceIDGet();
 
-    my $AIWebservice = $WebserviceObject->WebserviceGet(
-        Name => 'OTOBO-AI',
-    );
-
-    if ( !$AIWebservice ) {
-
-        $ErrorMessage = "OTOBO-AI webservice not found! Unable to continue.";
-        $Kernel::OM->Get('Kernel::System::Log')->Log(
-            Priority => 'error',
-            Message  => $ErrorMessage,
-        );
-
+    if ( !$Self->{WebserviceID} ) {
         return {
-            Success => $Success,
-            Error   => $ErrorMessage,
+            Success => 0,
+            Error   => "OTOBO-AI webservice not found or invalid.",
         };
     }
-
-    # Set the webservice id
-    $Self->{WebserviceID} = $AIWebservice->{ID};
 
     # prepare the question
     my $ObjectID = $Param{ObjectID};

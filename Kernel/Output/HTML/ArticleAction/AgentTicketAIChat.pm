@@ -25,6 +25,7 @@ our @ObjectDependencies = (
     'Kernel::Config',
     'Kernel::Output::HTML::Layout',
     'Kernel::System::Log',
+    'Kernel::System::OtoboAI',
 );
 
 sub new {
@@ -59,6 +60,8 @@ sub CheckAccess {
 
     # check Acl
     return if !$Param{AclActionLookup}->{AgentTicketAIChat};
+
+    return if !$Kernel::OM->Get('Kernel::System::OtoboAI')->ValidWebserviceIDGet();
 
     return 1;
 }

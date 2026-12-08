@@ -37,6 +37,10 @@ our $ObjectManagerDisabled = 1;
 sub Run {
     my ( $Self, %Param ) = @_;
 
+    my $WebserviceID = $Kernel::OM->Get('Kernel::System::OtoboAI')->ValidWebserviceIDGet();
+
+    return '' if !$WebserviceID;
+
     my $ConfigObject = $Kernel::OM->Get('Kernel::Config');
     my $LayoutObject = $Kernel::OM->Get('Kernel::Output::HTML::Layout');
     my $TicketObject = $Kernel::OM->Get('Kernel::System::Ticket');
@@ -80,18 +84,6 @@ sub Run {
     # similar search query via otobo-ai-rag Invoker
     my $QueueToRAGMapping = $ConfigObject->Get('OTOBOAI::QueueToRAGMapping') // {};
     my $RAG               = $QueueToRAGMapping->{ $Ticket{Queue} }           // $ConfigObject->Get('OTOBOAI::DefaultRAG');
-
-    my $WebserviceObject = $Kernel::OM->Get('Kernel::System::GenericInterface::Webservice');
-    my $AIWebservice     = $WebserviceObject->WebserviceGet(
-        Name => 'OTOBO-AI',
-    );
-
-    if ( !$AIWebservice ) {
-
-        return '';
-    }
-
-    my $WebserviceID = $AIWebservice->{ID};
 
     my $TicketPairs = $Kernel::OM->Get('Kernel::GenericInterface::Requester')->Run(
         WebserviceID => $WebserviceID,

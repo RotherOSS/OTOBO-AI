@@ -76,6 +76,8 @@ sub FilterContent {
 sub Run {
     my ( $Self, %Param ) = @_;
 
+    return '' if !$Kernel::OM->Get('Kernel::System::OtoboAI')->ValidWebserviceIDGet();
+
     my $LayoutObject = $Kernel::OM->Get('Kernel::Output::HTML::Layout');
 
     my $PollingInterval = $Kernel::OM->Get('Kernel::Config')->Get('OtoboAIDashboard::Frontend::PollingInterval') || 30;

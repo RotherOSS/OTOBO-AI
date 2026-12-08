@@ -83,6 +83,19 @@ By default, the event is executed upon the ``ArticleCreate`` event, but the trig
 .. note::
    In case of an event which does not pass an article id, an attempt is made to retrieve the latest customer article of the ticket as base for the request.
 
+Deactivate OTOBO AI
+"""""""""""""""""""
+
+To deactivate OTOBO AI,
+set the validity of the web service ``OTOBO-AI`` to *invalid*.
+Then no requests are sent to the otobo-ai-services,
+the AI widgets and the AI Chat are hidden,
+and the synchronization event modules are skipped.
+
+.. note::
+   Incoming requests are controlled by the separate provider web service.
+   Deactivate it as well if the otobo-ai-services shall no longer access OTOBO.
+
 
 Test otobo-ai-services web service
 """""""""""""""""""""""""""""""""""

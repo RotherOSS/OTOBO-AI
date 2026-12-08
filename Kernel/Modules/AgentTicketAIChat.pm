@@ -22,6 +22,8 @@ use warnings;
 use Net::DNS;
 use URI::Escape qw(uri_escape_utf8);
 
+use Kernel::Language qw(Translatable);
+
 our $ObjectManagerDisabled = 1;
 
 sub new {
@@ -42,6 +44,12 @@ sub Run {
     my $UserObject        = $Kernel::OM->Get('Kernel::System::User');
     my $ParamObject       = $Kernel::OM->Get('Kernel::System::Web::Request');
     my $LayoutObject      = $Kernel::OM->Get('Kernel::Output::HTML::Layout');
+
+    if ( !$Kernel::OM->Get('Kernel::System::OtoboAI')->ValidWebserviceIDGet() ) {
+        return $LayoutObject->ErrorScreen(
+            Message => Translatable('The OTOBO-AI web service is not active.'),
+        );
+    }
 
     # fetch data
     my $MCPHost   = $ConfigObject->Get('OTOBOAI::MCP::Host');

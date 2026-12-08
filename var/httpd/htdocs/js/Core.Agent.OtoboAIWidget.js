@@ -115,6 +115,12 @@ Core.Agent.OtoboAIWidget = (function (TargetNS) {
                     $('#ReplyBox').show();
                     SetInitialState();
                 }
+                else if (Response.Status === 'fail') {
+                    $('#Reply').toggleClass('OtoboAIResponseError', true);
+                    $('#Reply').val(Core.Language.Translate('Your request has failed'));
+                    $('#ReplyBox').show();
+                    SetInitialState();
+                }
                 else {
                     StartPolling();
                 }
