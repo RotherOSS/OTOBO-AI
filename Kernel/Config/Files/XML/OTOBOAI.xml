@@ -816,4 +816,13 @@
             </Hash>
         </Value>
     </Setting>
+    <Setting Name="AutoloadPerlPackages###007-NoAIComposeTemplateIfEmpty" Required="0" Valid="1">
+        <Description Translatable="1">Autoloading of extension which removes the AI answer template in TicketZoom if empty.</Description>
+        <Navigation>Core::Autoload</Navigation>
+        <Value>
+            <Array>
+                <Item ValueType="String">Kernel::Autoload::NoAIComposeTemplateIfEmpty</Item>
+            </Array>
+        </Value>
+    </Setting>
 </otobo_config>
