@@ -366,7 +366,7 @@ sub CodeUpgrade {
             Transport => {
                 Config => {
                     DefaultCommand => 'POST',
-                    Host           => $Webservice->{Config}->{Requester}->{Transport}->{Config}->{Host} == 'http://otobo-ai:8000'
+                    Host           => $Webservice->{Config}->{Requester}->{Transport}->{Config}->{Host} eq 'http://otobo-ai:8000'
                     ?
                         'http://rag:8000'
                     : $Webservice->{Config}->{Requester}->{Transport}->{Config}->{Host},
