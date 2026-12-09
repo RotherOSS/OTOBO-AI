@@ -193,6 +193,11 @@ sub new {
                 }
             }
         },
+        TicketSearchAttributes => {
+            Description       => 'Search Tickets by their attributes',
+            IncludeTicketData => '0',
+            Type              => 'Ticket::TicketSearch',
+        },
         QueryEmbeddings => {
             Description       => 'Find similar items in vector db',
             IncludeTicketData => '0',
@@ -220,6 +225,10 @@ sub new {
         TicketSearch => {
             RequestMethod => ['GET'],
             Route         => '/Ticket',
+        },
+        TicketSearchAttributes => {
+            RequestMethod => ['GET'],
+            Route         => '/TicketSearch',
         },
         QueryEmbeddings => {
             RequestMethod => ['GET'],
