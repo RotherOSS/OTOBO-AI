@@ -165,7 +165,7 @@ sub Run {
     ) if !$UserID;
 
     my $ESObject = $Kernel::OM->Get('Kernel::System::Elasticsearch');
-    my @Result   = $ESObject->TicketSearch(
+    my $ESResult = $ESObject->TicketSearch(
         Fulltext => $Param{Data}->{Fulltext},
         Result   => 'FULL',
         UserID   => $UserID,
@@ -173,11 +173,8 @@ sub Run {
     );
 
     my @Return;
-
-    for my $Item (@Result) {
-        for my $Key ( keys $Item->%* ) {
-            push @Return, $Item->{$Key};
-        }
+    for my $Hit ( ( $ESResult->{Data} // [] )->@* ) {
+        push @Return, values $Hit->%*;
     }
 
     return {
