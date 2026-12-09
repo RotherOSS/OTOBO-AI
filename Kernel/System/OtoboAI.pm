@@ -249,7 +249,7 @@ sub GetAnswer {
         my $Subject = $Article{Subject} // '';
         my $Body    = $Article{Body}    // '';
 
-        $Body     = $Self->_StripSignature( Body => $Body );
+        $Body     = $Self->ReduceBody( Body => $Body );
         $Question = "Subject: " . $Subject . '\n\n' . $Body;
 
         my $QueueToRAGMapping = $ConfigObject->Get('OTOBOAI::QueueToRAGMapping') // {};
@@ -338,23 +338,35 @@ sub GetAnswer {
     };
 }
 
-sub _StripSignature {
+=head2 ReduceBody()
+
+Returns the article body without quoted lines, without the signature as matched by C<OTOBOAI::StripSignatureRegex>
+and without superfluous whitespace.
+
+    my $ReducedBody = $OtoboAIObject->ReduceBody(
+        Body => $Article{Body},
+    );
+
+=cut
+
+sub ReduceBody {
 
     my ( $Self, %Param ) = @_;
 
-    my $Body = $Param{Body};
+    my $Body = $Param{Body} // '';
+
+    $Body =~ s/^[ \t]*>.*\n?//mg;
 
     my $RegEx = $Self->{StripSignatureRegEx};
-    return $Body if ( !$RegEx );
-
-    if ( $Body =~ /$RegEx/ ) {
-
-        return substr( $Body, 0, $-[0] );
+    if ( $RegEx && $Body =~ $RegEx ) {
+        $Body = substr( $Body, 0, $-[0] );
     }
-    else {
 
-        return $Body;
-    }
+    $Body =~ s/[ \t]+$//mg;
+    $Body =~ s/\n{3,}/\n\n/g;
+    $Body =~ s/\A\s+|\s+\z//g;
+
+    return $Body;
 }
 
 1;

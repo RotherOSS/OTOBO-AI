@@ -855,7 +855,13 @@ sub _TicketGetXSLT {
            <from><xsl:value-of select="From"/></from>
            <to><xsl:value-of select="To"/></to>
            <subject><xsl:value-of select="Subject"/></subject>
-           <body><xsl:value-of select="Body"/></body>
+           <xsl:if test="Body">
+               <body><xsl:value-of select="Body"/></body>
+           </xsl:if>
+           <xsl:if test="BodyPreview">
+               <preview><xsl:value-of select="BodyPreview"/></preview>
+               <body_length><xsl:value-of select="BodyLength"/></body_length>
+           </xsl:if>
            <xsl:variable name="Created"><xsl:value-of select="CreateTime" /></xsl:variable>
            <xsl:choose>
                <xsl:when test="not($Created = '')">

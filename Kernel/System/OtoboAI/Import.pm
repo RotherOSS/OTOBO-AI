@@ -39,6 +39,7 @@ our @ObjectDependencies = (
     'Kernel::System::Package',
     'Kernel::System::FAQ',
     'Kernel::System::HTMLUtils',
+    'Kernel::System::OtoboAI',
 );
 
 =head1 NAME
@@ -94,14 +95,6 @@ sub InitImport() {
     if ( $AIWebservice->{ValidID} != 1 ) {
 
         return 0;
-    }
-
-    # fetch config
-    my $StripSignatureRegEx = $Kernel::OM->Get('Kernel::Config')->Get('OTOBOAI::StripSignatureRegex');
-    if ($StripSignatureRegEx) {
-
-        my $Regex = qr/$StripSignatureRegEx/m;
-        $Self->{StripSignatureRegEx} = $Regex;
     }
 
     return 1;
@@ -173,6 +166,7 @@ sub MigrateTickets {
     my $TicketObject    = $Kernel::OM->Get('Kernel::System::Ticket');
     my $ArticleObject   = $Kernel::OM->Get('Kernel::System::Ticket::Article');
     my $RequesterObject = $Kernel::OM->Get('Kernel::GenericInterface::Requester');
+    my $OtoboAIObject   = $Kernel::OM->Get('Kernel::System::OtoboAI');
 
     my $OnlyVisibleForCustomer    = $Kernel::OM->Get('Kernel::Config')->Get('OTOBOAI::OnlyVisibleForCustomer') // 1;
     my $AllowedArticleSenderTypes = $Kernel::OM->Get('Kernel::Config')->Get('OTOBOAI::AllowedArticleSenderTypes');
@@ -369,8 +363,7 @@ sub MigrateTickets {
 
                     next ANSWER if !$Article{Body};
 
-                    # SelectionRule: Remove citations from agent articles
-                    $Article{Body} =~ s/^\s*>.+?$//msg;
+                    $Article{Body} = $OtoboAIObject->ReduceBody( Body => $Article{Body} );
 
                     push @AnswerArticlesWithBody, \%Article;
                 }
@@ -385,8 +378,7 @@ sub MigrateTickets {
                 my $AnswerSubject   = $AnswerArticlesWithBody[0]{Subject} // '';
                 my $AnswerBody      = $AnswerArticlesWithBody[0]{Body};
 
-                $QuestionBody = $Self->StripSignature( Body => $QuestionBody );
-                $AnswerBody   = $Self->StripSignature( Body => $AnswerBody );
+                $QuestionBody = $OtoboAIObject->ReduceBody( Body => $QuestionBody );
 
                 my $ImportQATicket = {
                     "source_id"     => "$TicketID",
@@ -412,7 +404,6 @@ sub MigrateTickets {
                     my $Subject = $AnswerArticleWithBody->{Subject} // '';
                     my $Body    = $AnswerArticleWithBody->{Body}    // '';
 
-                    $Body = $Self->StripSignature( Body => $Body );
                     push @ContentItems, {
                         type => 'text',
                         text => $Subject . '. ' . $Body,
@@ -1170,25 +1161,6 @@ sub _DocumentSearch {
     );
 
     return \@Files;
-}
-
-sub StripSignature {
-
-    my ( $Self, %Param ) = @_;
-
-    my $Body = $Param{Body};
-
-    my $RegEx = $Self->{StripSignatureRegEx};
-    return $Body if ( !$RegEx );
-
-    if ( $Body =~ /$RegEx/ ) {
-
-        return substr( $Body, 0, $-[0] );
-    }
-    else {
-
-        return $Body;
-    }
 }
 
 1;
