@@ -30,6 +30,7 @@ sub Data {
     $Self->{Translation}->{'Your request has timed out'} = 'Ihre Anfrage ist abgelaufen';
     $Self->{Translation}->{'Send request'} = 'Anfrage übermitteln';
     $Self->{Translation}->{'Similar Tickets'} = 'Ähnliche Tickets';
+    $Self->{Translation}->{'The OTOBO-AI web service is not active.'} = 'Der Webservice OTOBO-AI ist nicht aktiv.';
 
     push @{ $Self->{JavaScriptStrings} // [] }, (
         'Your request was canceled',

@@ -52,7 +52,14 @@ sub Run {
     my $CacheKeyRequest        = 'OtoboAI-Custom-Request-' . $Self->{UserID};
 
     my $JSON;
-    if ( $Subaction eq "GetAIAnswer" ) {
+    if ( !$OtoboAIObject->ValidWebserviceIDGet() ) {
+        $JSON = $LayoutObject->JSONEncode(
+            Data => {
+                Status => 'fail',
+            },
+        );
+    }
+    elsif ( $Subaction eq "GetAIAnswer" ) {
         my $Answer = $CacheObject->Get(
             Type => 'OtoboAI',
             Key  => $CacheKeyQuestion,
