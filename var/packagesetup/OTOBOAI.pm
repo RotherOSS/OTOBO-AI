@@ -154,6 +154,11 @@ sub new {
                 }
             }
         },
+        TicketCreate => {
+            Description       => 'Create a Ticket',
+            IncludeTicketData => '0',
+            Type              => 'Ticket::TicketCreate',
+        },
         TicketUpdate => {
             Description       => 'Update a Ticket',
             IncludeTicketData => '0',
@@ -213,6 +218,10 @@ sub new {
         TicketGet => {
             RequestMethod => ['GET'],
             Route         => '/Ticket/:TicketID',
+        },
+        TicketCreate => {
+            RequestMethod => ['POST'],
+            Route         => '/Ticket',
         },
         TicketUpdate => {
             RequestMethod => ['PUT'],
