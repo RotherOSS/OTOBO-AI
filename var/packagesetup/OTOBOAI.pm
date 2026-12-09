@@ -154,6 +154,11 @@ sub new {
                 }
             }
         },
+        TicketCreate => {
+            Description       => 'Create a Ticket',
+            IncludeTicketData => '0',
+            Type              => 'Ticket::TicketCreate',
+        },
         TicketUpdate => {
             Description       => 'Update a Ticket',
             IncludeTicketData => '0',
@@ -193,6 +198,11 @@ sub new {
                 }
             }
         },
+        TicketSearchAttributes => {
+            Description       => 'Search Tickets by their attributes',
+            IncludeTicketData => '0',
+            Type              => 'Ticket::TicketSearch',
+        },
         QueryEmbeddings => {
             Description       => 'Find similar items in vector db',
             IncludeTicketData => '0',
@@ -209,6 +219,10 @@ sub new {
             RequestMethod => ['GET'],
             Route         => '/Ticket/:TicketID',
         },
+        TicketCreate => {
+            RequestMethod => ['POST'],
+            Route         => '/Ticket',
+        },
         TicketUpdate => {
             RequestMethod => ['PUT'],
             Route         => '/Ticket/:TicketID',
@@ -220,6 +234,10 @@ sub new {
         TicketSearch => {
             RequestMethod => ['GET'],
             Route         => '/Ticket',
+        },
+        TicketSearchAttributes => {
+            RequestMethod => ['GET'],
+            Route         => '/TicketSearch',
         },
         QueryEmbeddings => {
             RequestMethod => ['GET'],
@@ -855,7 +873,13 @@ sub _TicketGetXSLT {
            <from><xsl:value-of select="From"/></from>
            <to><xsl:value-of select="To"/></to>
            <subject><xsl:value-of select="Subject"/></subject>
-           <body><xsl:value-of select="Body"/></body>
+           <xsl:if test="Body">
+               <body><xsl:value-of select="Body"/></body>
+           </xsl:if>
+           <xsl:if test="BodyPreview">
+               <preview><xsl:value-of select="BodyPreview"/></preview>
+               <body_length><xsl:value-of select="BodyLength"/></body_length>
+           </xsl:if>
            <xsl:variable name="Created"><xsl:value-of select="CreateTime" /></xsl:variable>
            <xsl:choose>
                <xsl:when test="not($Created = '')">

@@ -104,6 +104,11 @@ one or more ticket entries in one call.
                                                                                    #    is added to the attachments list
 # Rother OSS / otobo-ai
             Links                => undef | 1 | [ 'Ticket', 'FAQ', 'ConfigItem']
+            ArticleIDs           => [ 123, 124 ],                                  # Optional, only these articles, could also be comma separated
+            ArticleBody          => 'Full',                                        # Optional, 'Full' as default.
+                                                                                   #   'Reduced': body without quotes, signature and superfluous whitespace
+                                                                                   #   'Preview': instead of the body, the start of the reduced body
+                                                                                   #     as BodyPreview and the length of the reduced body as BodyLength
 # EO otobo-ai
         },
     );
@@ -203,7 +208,9 @@ one or more ticket entries in one call.
                         {
                             "TargetType" => "Ticket",
                             "TargetID"   => "3",
-                            "LinkType"   => "Normal"
+                            "LinkType"   => "Normal",
+                            "Direction"  => "Source",
+                            "Data"       => { ... },
                         }
                     ],
 # EO otobo-ai
@@ -348,6 +355,25 @@ sub Run {
     my $ArticleLimit          = $Param{Data}->{ArticleLimit}  || 0;
     my $Attachments           = $Param{Data}->{Attachments}   || 0;
     my $GetAttachmentContents = $Param{Data}->{GetAttachmentContents} // 1;
+# Rother OSS / otobo-ai
+    my $ArticleBody = $Param{Data}->{ArticleBody} || 'Full';
+
+    if ( $ArticleBody !~ m{\A (?: Full | Reduced | Preview ) \z}xms ) {
+        return $Self->ReturnError(
+            ErrorCode    => 'TicketGet.WrongStructure',
+            ErrorMessage => "TicketGet: ArticleBody must be Full, Reduced or Preview!",
+        );
+    }
+
+    my @RequestedArticleIDs;
+    if ( IsStringWithData( $Param{Data}->{ArticleIDs} ) ) {
+        @RequestedArticleIDs = split( /,/, $Param{Data}->{ArticleIDs} );
+    }
+    elsif ( IsArrayRefWithData( $Param{Data}->{ArticleIDs} ) ) {
+        @RequestedArticleIDs = $Param{Data}->{ArticleIDs}->@*;
+    }
+    my %IsRequestedArticle = map { $_ => 1 } @RequestedArticleIDs;
+# EO otobo-ai
 
     my $ReturnData = {
         Success => 1,
@@ -464,6 +490,12 @@ sub Run {
             );
         }
 
+# Rother OSS / otobo-ai
+        if (%IsRequestedArticle) {
+            @Articles = grep { $IsRequestedArticle{ $_->{ArticleID} } } @Articles;
+        }
+# EO otobo-ai
+
         # Modify ArticleLimit if it is greater then number of articles (see bug#14585).
         if ( $ArticleLimit > scalar @Articles ) {
             $TicketArticleLimit = scalar @Articles;
@@ -489,6 +521,13 @@ sub Run {
                 DynamicFields => $DynamicFields,
             );
             $Article = \%ArticleData;
+
+# Rother OSS / otobo-ai
+            $Self->_ReduceArticleBody(
+                Article     => $Article,
+                ArticleBody => $ArticleBody,
+            );
+# EO otobo-ai
 
             next ARTICLE if !$Attachments;
 
@@ -602,6 +641,32 @@ sub Run {
 }
 
 # Rother OSS / otobo-ai
+sub _ReduceArticleBody {
+    my ( $Self, %Param ) = @_;
+
+    my $Article = $Param{Article};
+
+    return if $Param{ArticleBody} eq 'Full';
+
+    my $ReducedBody = $Kernel::OM->Get('Kernel::System::OtoboAI')->ReduceBody(
+        Body => $Article->{Body},
+    );
+
+    if ( $Param{ArticleBody} eq 'Reduced' ) {
+        $Article->{Body} = $ReducedBody;
+        return;
+    }
+
+    my $PreviewLength = 200;
+    my $Preview       = join ' ', split /\s+/, $ReducedBody;
+
+    delete $Article->{Body};
+    $Article->{BodyPreview} = substr( $Preview, 0, $PreviewLength );
+    $Article->{BodyLength}  = length $ReducedBody;
+
+    return;
+}
+
 sub _AddLinks {
 
     my ( $Self, %Param ) = @_;
