@@ -279,13 +279,13 @@ sub GetAnswer {
     if ( $ObjectID && !$Result->{Success} ) {
         $Kernel::OM->Get('Kernel::System::Log')->Log(
             Priority => 'error',
-            Message  => "OtoboAI GetAnswer failed for TicketID $TicketID, ArticleID $ObjectID.",
+            Message  => "OtoboAI GetAnswer failed for TicketID $TicketID, ArticleID $ObjectID: " . ( $Result->{ErrorMessage} // '' ),
         );
     }
     elsif ( $UserID && !$Result->{Success} ) {
         $Kernel::OM->Get('Kernel::System::Log')->Log(
             Priority => 'error',
-            Message  => "OtoboAI GetAnswer failed for a question from UserID $UserID.",
+            Message  => "OtoboAI GetAnswer failed for a question from UserID $UserID: " . ( $Result->{ErrorMessage} // '' ),
         );
     }
 
