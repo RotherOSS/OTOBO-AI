@@ -451,18 +451,22 @@ sub MigrateTickets {
                     },
                 );
 
-                if ( !$Result->{Success} ) {
-                    $Errors++;
+                my $ErrorMessage = $Self->_IngestErrorMessage(
+                    Result  => $Result,
+                    Type    => 'ticket_pairs',
+                    Content => \@ImportTicketsQA,
+                );
 
-                    my $SourceIDs = join( ',', map { $_->{source_id} } @ImportTicketsQA );
+                if ($ErrorMessage) {
+                    $Errors++;
 
                     $Kernel::OM->Get('Kernel::System::Log')->Log(
                         Priority => 'error',
-                        Message  => "Failed to ingest Q/A article pairs of TicketID(s) $SourceIDs: " . $Result->{ErrorMessage},
+                        Message  => $ErrorMessage,
                     );
 
                     if ($Console) {
-                        $Console->Print( "<red>Error importing TicketID(s) $SourceIDs: " . $Result->{ErrorMessage} . "</red>\n" );
+                        $Console->Print("<red>$ErrorMessage</red>\n");
                     }
                 }
             }
@@ -480,18 +484,22 @@ sub MigrateTickets {
                     },
                 );
 
-                if ( !$Result->{Success} ) {
-                    $Errors++;
+                my $ErrorMessage = $Self->_IngestErrorMessage(
+                    Result  => $Result,
+                    Type    => 'ticket_chunks',
+                    Content => \@ImportTicketsAgentArticles,
+                );
 
-                    my $SourceIDs = join( ',', map { $_->{source_id} } @ImportTicketsAgentArticles );
+                if ($ErrorMessage) {
+                    $Errors++;
 
                     $Kernel::OM->Get('Kernel::System::Log')->Log(
                         Priority => 'error',
-                        Message  => "Failed to ingest agent articles of TicketID(s) $SourceIDs: " . $Result->{ErrorMessage},
+                        Message  => $ErrorMessage,
                     );
 
                     if ($Console) {
-                        $Console->Print( "<red>Error importing TicketID(s) $SourceIDs: " . $Result->{ErrorMessage} . "</red>\n" );
+                        $Console->Print("<red>$ErrorMessage</red>\n");
                     }
                 }
             }
@@ -714,16 +722,22 @@ sub MigrateFAQs {
                     },
                 );
 
-                if ( !$Result->{Success} ) {
+                my $ErrorMessage = $Self->_IngestErrorMessage(
+                    Result  => $Result,
+                    Type    => 'faqs',
+                    Content => \@FAQData,
+                );
+
+                if ($ErrorMessage) {
                     $Errors++;
 
                     $Kernel::OM->Get('Kernel::System::Log')->Log(
                         Priority => 'error',
-                        Message  => "Error importing FAQs: " . $Result->{ErrorMessage},
+                        Message  => $ErrorMessage,
                     );
 
                     if ($Console) {
-                        $Console->Print( "<red>Error importing FAQs: " . $Result->{ErrorMessage} . "</red>\n" );
+                        $Console->Print("<red>$ErrorMessage</red>\n");
                     }
                 }
 
@@ -760,16 +774,22 @@ sub MigrateFAQs {
                 },
             );
 
-            if ( !$Result->{Success} ) {
+            my $ErrorMessage = $Self->_IngestErrorMessage(
+                Result  => $Result,
+                Type    => 'faqs',
+                Content => \@FAQData,
+            );
+
+            if ($ErrorMessage) {
                 $Errors++;
 
                 $Kernel::OM->Get('Kernel::System::Log')->Log(
                     Priority => 'error',
-                    Message  => "Error importing FAQs: " . $Result->{ErrorMessage},
+                    Message  => $ErrorMessage,
                 );
 
                 if ($Console) {
-                    $Console->Print( "<red>Error importing FAQs: " . $Result->{ErrorMessage} . "</red>\n" );
+                    $Console->Print("<red>$ErrorMessage</red>\n");
                 }
             }
         }
@@ -941,16 +961,22 @@ sub MigrateDocs {
                     },
                 );
 
-                if ( !$Result->{Success} ) {
+                my $ErrorMessage = $Self->_IngestErrorMessage(
+                    Result  => $Result,
+                    Type    => 'docs',
+                    Content => \@Content,
+                );
+
+                if ($ErrorMessage) {
                     $Errors++;
 
                     $Kernel::OM->Get('Kernel::System::Log')->Log(
                         Priority => 'error',
-                        Message  => "Error importing Document '$DocumentPath': " . $Result->{ErrorMessage},
+                        Message  => $ErrorMessage,
                     );
 
                     if ($Console) {
-                        $Console->Print( "<red>Error importing Document '$DocumentPath': " . $Result->{ErrorMessage} . "</red>\n" );
+                        $Console->Print("<red>$ErrorMessage</red>\n");
                     }
                 }
 
@@ -971,16 +997,22 @@ sub MigrateDocs {
                 },
             );
 
-            if ( !$Result->{Success} ) {
+            my $ErrorMessage = $Self->_IngestErrorMessage(
+                Result  => $Result,
+                Type    => 'docs',
+                Content => \@Content,
+            );
+
+            if ($ErrorMessage) {
                 $Errors++;
 
                 $Kernel::OM->Get('Kernel::System::Log')->Log(
                     Priority => 'error',
-                    Message  => 'Error importing Documents: ' . $Result->{ErrorMessage},
+                    Message  => $ErrorMessage,
                 );
 
                 if ($Console) {
-                    $Console->Print( "<red>Error importing Documents: " . $Result->{ErrorMessage} . "</red>\n" );
+                    $Console->Print("<red>$ErrorMessage</red>\n");
                 }
             }
         }
@@ -1154,6 +1186,27 @@ sub _Purge {
     );
 
     return;
+}
+
+# Returns nothing if an IngestMany request succeeded, otherwise an error message naming the
+# collection, the affected source IDs, the cause and, if sent by the service, the kind of error.
+sub _IngestErrorMessage {
+    my ( $Self, %Param ) = @_;
+
+    my $Result = $Param{Result};
+    my $Data   = IsHashRefWithData( $Result->{Data} ) ? $Result->{Data} : {};
+
+    return if $Result->{Success} && !( exists $Data->{success} && !$Data->{success} );
+
+    # older services do not send failed_source_ids, then the whole batch is affected
+    my @SourceIDs = IsArrayRefWithData( $Data->{failed_source_ids} )
+        ? $Data->{failed_source_ids}->@*
+        : map { $_->{source_id} } $Param{Content}->@*;
+
+    my $Cause = $Result->{Success} ? ( $Data->{error} // '' ) : ( $Result->{ErrorMessage} // '' );
+    $Cause .= " ($Data->{error_type})" if $Data->{error_type};
+
+    return "Failed to ingest into collection $Param{Type}, source ID(s) " . join( ',', @SourceIDs ) . ": $Cause";
 }
 
 sub _DocumentSearch {

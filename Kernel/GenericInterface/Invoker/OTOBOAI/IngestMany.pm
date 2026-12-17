@@ -162,9 +162,17 @@ This will just return the data that was passed to the function.
         Success         => 1,                   # 0 or 1
         ErrorMessage    => '',                  # in case of error
         Data            => {                    # data payload after Invoker
-            ...
+            success           => 1,             # 0 if the Python AI container failed to ingest the content
+            error             => '...',         # in case the Python AI container failed to ingest the content
+            error_type        => '...',         # optional, kind of error, sent by newer Python AI containers
+            failed_source_ids => [ ... ],       # optional, affected source IDs, sent by newer Python AI containers
         },
     };
+
+Service errors reported by the Python AI container are passed on in Data and do not set Success to 0,
+as the requester would log them with priority 'error' without the affected source IDs. This would cause
+an additional email to the admin for every failed ingestion in an asynchronous context. Instead, let
+the caller handle and log Data->{success}.
 
 =cut
 
@@ -177,17 +185,6 @@ sub HandleResponse {
             Success      => 0,
             ErrorMessage => $Param{ResponseErrorMessage},
         };
-    }
-
-    # extra handling for errors from python ai container
-    if ( IsHashRefWithData( $Param{Data} ) && exists( $Param{Data}{success} ) ) {
-        if ( $Param{Data}{success} == 0 ) {
-
-            return {
-                Success      => 0,
-                ErrorMessage => $Param{Data}{error},
-            };
-        }
     }
 
     return {
