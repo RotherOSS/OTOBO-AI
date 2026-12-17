@@ -200,7 +200,15 @@ sub MigrateTickets {
 
         next SEARCHRESTRICTION if $IncludeUseCase == 0;
 
-        my @UseCaseLabels = ( delete $SearchRestrictions->{Label} )->@*;
+        my $UseCaseLabels = delete $SearchRestrictions->{Label};
+        if ( !IsArrayRefWithData($UseCaseLabels) ) {
+            $Kernel::OM->Get('Kernel::System::Log')->Log(
+                Priority => 'error',
+                Message  => "OTOBOAI::Ticket::SearchRestrictions###$SearchRestrictionsKey needs a Label, skipping it.",
+            );
+            next SEARCHRESTRICTION;
+        }
+        my @UseCaseLabels = $UseCaseLabels->@*;
 
         if ( !exists $TicketSample{$SearchRestrictionsKey} ) {
             $TicketSample{$SearchRestrictionsKey} = [];
@@ -605,7 +613,15 @@ sub MigrateFAQs {
     for my $SearchRestrictionsKey ( keys $SearchRestrictionsHash->%* )
     {
         my $SearchRestrictions = dclone( $SearchRestrictionsHash->{$SearchRestrictionsKey} );
-        my @UseCaseLabels      = ( delete $SearchRestrictions->{Label} )->@*;
+        my $UseCaseLabels      = delete $SearchRestrictions->{Label};
+        if ( !IsArrayRefWithData($UseCaseLabels) ) {
+            $Kernel::OM->Get('Kernel::System::Log')->Log(
+                Priority => 'error',
+                Message  => "OTOBOAI::FAQ::SearchRestrictions###$SearchRestrictionsKey needs a Label, skipping it.",
+            );
+            next SEARCHRESTRICTION;
+        }
+        my @UseCaseLabels = $UseCaseLabels->@*;
 
         my $IncludeUseCase = 0;
         if ( $UseCases && scalar $UseCases->@* ) {
@@ -852,7 +868,15 @@ sub MigrateDocs {
     for my $SearchRestrictionsKey ( keys $SearchRestrictionsHash->%* )
     {
         my $SearchRestrictions = dclone( $SearchRestrictionsHash->{$SearchRestrictionsKey} );
-        my @UseCaseLabels      = ( delete $SearchRestrictions->{Label} )->@*;
+        my $UseCaseLabels      = delete $SearchRestrictions->{Label};
+        if ( !IsArrayRefWithData($UseCaseLabels) ) {
+            $Kernel::OM->Get('Kernel::System::Log')->Log(
+                Priority => 'error',
+                Message  => "OTOBOAI::Document::SearchRestrictions###$SearchRestrictionsKey needs a Label, skipping it.",
+            );
+            next SEARCHRESTRICTION;
+        }
+        my @UseCaseLabels = $UseCaseLabels->@*;
 
         my $IncludeUseCase = 0;
         if ( $UseCases && scalar $UseCases->@* ) {
