@@ -1138,10 +1138,22 @@ sub _Purge {
         );
     }
 
-    return IsHashRefWithData($Result)        &&
-        $Result->{Success}                   &&
-        IsHashRefWithData( $Result->{Data} ) &&
-        $Result->{Data}{success};
+    return 1 if IsHashRefWithData($Result)
+        && $Result->{Success}
+        && IsHashRefWithData( $Result->{Data} )
+        && $Result->{Data}{success};
+
+    my $ErrorMessage = ( $Result->{Success} ? $Result->{Data}{error} : $Result->{ErrorMessage} ) // '';
+
+    # nothing to delete is expected, e.g. for tickets which were never imported
+    $Kernel::OM->Get('Kernel::System::Log')->Log(
+        Priority => $ErrorMessage =~ m{\ANo (?:vector|source) IDs found\z} ? 'notice' : 'error',
+        Message  => "Could not purge OTOBO AI collection $Param{Collection}"
+            . ( $Param{SourceID} ? ", source ID $Param{SourceID}" : '' )
+            . ": $ErrorMessage",
+    );
+
+    return;
 }
 
 sub _DocumentSearch {
